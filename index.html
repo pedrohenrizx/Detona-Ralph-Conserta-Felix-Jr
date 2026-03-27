@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detona Ralph - Fix It Felix Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .pixel-font { font-family: 'Press Start 2P', cursive; }
+        .window { transition: all 0.2s ease; }
+        .ralph { 
+            background-image: url('https://api.iconify.design/mdi:emoticon-angry.svg?color=%238b4513');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 70%;
+        }
+        .hit-effect { animation: shake 0.2s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 min-h-screen flex flex-col items-center justify-center p-4 overflow-hidden">
+
+    <div class="max-w-4xl w-full flex flex-col items-center gap-8">
+        
+        <header class="text-center space-y-4">
+            <h1 class="pixel-font text-yellow-400 text-2xl md:text-4xl drop-shadow-[0_4px_0_rgba(0,0,0,1)]">DETONA RALPH</h1>
+            <div class="flex gap-6 justify-center">
+                <div class="bg-slate-800 border-4 border-slate-700 p-4 rounded-xl shadow-2xl min-w-[120px]">
+                    <p class="text-slate-400 text-xs uppercase font-bold mb-1 text-left">Tempo</p>
+                    <p id="time-left" class="pixel-font text-2xl text-red-500">60</p>
+                </div>
+                <div class="bg-slate-800 border-4 border-slate-700 p-4 rounded-xl shadow-2xl min-w-[120px]">
+                    <p class="text-slate-400 text-xs uppercase font-bold mb-1 text-left">Pontos</p>
+                    <p id="score" class="pixel-font text-2xl text-green-500">0</p>
+                </div>
+            </div>
+        </header>
+
+        <main id="game-container" class="relative bg-orange-800 border-[12px] border-orange-950 rounded-lg p-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)] grid grid-cols-3 gap-4 w-full max-w-md aspect-square">
+            <div class="window bg-sky-200 border-4 border-orange-900 rounded shadow-inner cursor-pointer hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-yellow-400" data-id="1" tabindex="0"></div>
+            <div class="window bg-sky-200 border-4 border-orange-900 rounded shadow-inner cursor-pointer hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-yellow-400" data-id="2" tabindex="0"></div>
+            <div class="window bg-sky-200 border-4 border-orange-900 rounded shadow-inner cursor-pointer hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-yellow-400" data-id="3" tabindex="0"></div>
+            <div class="window bg-sky-200 border-4 border-orange-900 rounded shadow-inner cursor-pointer hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-yellow-400" data-id="4" tabindex="0"></div>
+            <div class="window bg-sky-200 border-4 border-orange-900 rounded shadow-inner cursor-pointer hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-yellow-400" data-id="5" tabindex="0"></div>
+            <div class="window bg-sky-200 border-4 border-orange-900 rounded shadow-inner cursor-pointer hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-yellow-400" data-id="6" tabindex="0"></div>
+            <div class="window bg-sky-200 border-4 border-orange-900 rounded shadow-inner cursor-pointer hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-yellow-400" data-id="7" tabindex="0"></div>
+            <div class="window bg-sky-200 border-4 border-orange-900 rounded shadow-inner cursor-pointer hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-yellow-400" data-id="8" tabindex="0"></div>
+            <div class="window bg-sky-200 border-4 border-orange-900 rounded shadow-inner cursor-pointer hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-yellow-400" data-id="9" tabindex="0"></div>
+        </main>
+
+        <footer class="w-full max-w-md">
+            <button id="start-btn" class="w-full bg-yellow-500 hover:bg-yellow-400 active:transform active:scale-95 text-orange-950 pixel-font py-4 rounded-xl shadow-[0_6px_0_rgba(180,83,9,1)] transition-all">
+                COMEÇAR JOGO
+            </button>
+        </footer>
+
+    </div>
+
+    <div id="modal" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center p-6 backdrop-blur-sm">
+        <div class="bg-slate-800 border-8 border-slate-700 p-8 rounded-3xl max-w-sm w-full text-center space-y-6 shadow-2xl">
+            <h2 class="pixel-font text-2xl text-white">FIM DE JOGO!</h2>
+            <div class="space-y-2">
+                <p class="text-slate-400 uppercase text-xs font-bold">Sua Pontuação</p>
+                <p id="final-score" class="pixel-font text-5xl text-yellow-400">0</p>
+            </div>
+            <button id="restart-btn" class="w-full bg-green-500 hover:bg-green-400 text-green-950 pixel-font py-4 rounded-xl shadow-[0_6px_0_rgba(21,128,61,1)] transition-all">
+                JOGAR NOVAMENTE
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            view: {
+                squares: document.querySelectorAll(".window"),
+                timeLeft: document.querySelector("#time-left"),
+                score: document.querySelector("#score"),
+                modal: document.querySelector("#modal"),
+                finalScore: document.querySelector("#final-score"),
+                startBtn: document.querySelector("#start-btn"),
+                restartBtn: document.querySelector("#restart-btn")
+            },
+            values: {
+                timerId: null,
+                countDownTimerId: null,
+                gameVelocity: 1000,
+                hitPosition: 0,
+                result: 0,
+                currentTime: 60,
+            },
+            audio: {
+                ctx: new (window.AudioContext || window.webkitAudioContext)()
+            }
+        };
+
+        function playSound(type) {
+            const osc = state.audio.ctx.createOscillator();
+            const gain = state.audio.ctx.createGain();
+            osc.connect(gain);
+            gain.connect(state.audio.ctx.destination);
+
+            if (type === 'hit') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(150, state.audio.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(40, state.audio.ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.1, state.audio.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, state.audio.ctx.currentTime + 0.1);
+                osc.start();
+                osc.stop(state.audio.ctx.currentTime + 0.1);
+            } else if (type === 'over') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(100, state.audio.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(20, state.audio.ctx.currentTime + 0.5);
+                gain.gain.setValueAtTime(0.1, state.audio.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, state.audio.ctx.currentTime + 0.5);
+                osc.start();
+                osc.stop(state.audio.ctx.currentTime + 0.5);
+            }
+        }
+
+        function countDown() {
+            state.values.currentTime--;
+            state.view.timeLeft.textContent = state.values.currentTime;
+
+            if (state.values.currentTime <= 0) {
+                clearInterval(state.values.countDownTimerId);
+                clearInterval(state.values.timerId);
+                playSound('over');
+                state.view.finalScore.textContent = state.values.result;
+                state.view.modal.classList.remove('hidden');
+            }
+        }
+
+        function randomSquare() {
+            state.view.squares.forEach((square) => {
+                square.classList.remove("ralph");
+                square.classList.remove("bg-sky-100");
+                square.classList.add("bg-sky-200");
+            });
+
+            let randomNumber = Math.floor(Math.random() * 9);
+            let randomSquare = state.view.squares[randomNumber];
+            randomSquare.classList.add("ralph");
+            randomSquare.classList.remove("bg-sky-200");
+            randomSquare.classList.add("bg-sky-100");
+            state.values.hitPosition = randomSquare.dataset.id;
+        }
+
+        function addListenerHitBox() {
+            state.view.squares.forEach((square) => {
+                square.addEventListener("mousedown", () => {
+                    if (square.dataset.id === state.values.hitPosition) {
+                        state.values.result++;
+                        state.view.score.textContent = state.values.result;
+                        state.values.hitPosition = null;
+                        square.classList.add('hit-effect');
+                        playSound('hit');
+                        setTimeout(() => square.classList.remove('hit-effect'), 200);
+                    }
+                });
+
+                square.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        square.dispatchEvent(new Event('mousedown'));
+                    }
+                });
+            });
+        }
+
+        function resetGame() {
+            state.values.result = 0;
+            state.values.currentTime = 60;
+            state.view.score.textContent = 0;
+            state.view.timeLeft.textContent = 60;
+            state.view.modal.classList.add('hidden');
+            
+            clearInterval(state.values.countDownTimerId);
+            clearInterval(state.values.timerId);
+            
+            state.values.timerId = setInterval(randomSquare, state.values.gameVelocity);
+            state.values.countDownTimerId = setInterval(countDown, 1000);
+        }
+
+        state.view.startBtn.addEventListener("click", () => {
+            state.view.startBtn.classList.add('hidden');
+            resetGame();
+        });
+
+        state.view.restartBtn.addEventListener("click", () => {
+            resetGame();
+        });
+
+        addListenerHitBox();
+    </script>
+</body>
+</html>
